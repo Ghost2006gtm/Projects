@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Search Engine</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --mark-bg: #fff8c5;
+      --mark-text: #1f2328;
+      --shadow: 0 1px 3px rgba(31, 35, 40, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-alt: #1f242c;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --mark-bg: rgba(210, 153, 34, 0.35);
+        --mark-text: #f0f6fc;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1f242c;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79c0ff;
+      --mark-bg: rgba(210, 153, 34, 0.35);
+      --mark-text: #f0f6fc;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .search-btn {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .search-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.2rem 0.65rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      min-height: 1.4em;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .doc-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      font-size: 1.02rem;
+      color: var(--accent);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+    }
+
+    .badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.15rem 0.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lines {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .line-item {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr;
+      gap: 0.75rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .line-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .line-num {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      user-select: none;
+    }
+
+    .line-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      word-break: break-word;
+    }
+
+    mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      padding: 0 0.15rem;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    dialog {
+      max-width: 760px;
+      width: calc(100% - 2rem);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .dialog-close {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      cursor: pointer;
+    }
+
+    .dialog-body {
+      margin: 0;
+      padding: 1rem 1.15rem;
+      max-height: 70vh;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>C++ Mini Search Engine</h1>
+        <p class="subtitle">Positional exact-phrase search &amp; TF ranking over <code>docs/</code></p>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">Theme</button>
+    </header>
+
+    <main>
+      <search>
+        <form class="search-form" id="searchForm">
+          <input
+            class="search-input"
+            id="queryInput"
+            type="search"
+            name="q"
+            placeholder="Search phrase (e.g. merge sort, binary search)..."
+            autocomplete="off"
+            autofocus
+            required
+          >
+          <button class="search-btn" type="submit">Search</button>
+        </form>
+      </search>
+
+      <div class="chips" aria-label="Sample queries">
+        <span>Try:</span>
+        <button type="button" class="chip" data-q="merge sort">merge sort</button>
+        <button type="button" class="chip" data-q="binary search">binary search</button>
+        <button type="button" class="chip" data-q="step by step">step by step</button>
+        <button type="button" class="chip" data-q="topological sort">topological sort</button>
+        <button type="button" class="chip" data-q="quantum gate">quantum gate</button>
+      </div>
+
+      <div class="status" id="status" aria-live="polite"></div>
+      <section class="results" id="results" aria-label="Search results"></section>
+    </main>
+  </div>
+
+  <dialog id="docDialog" closedby="any">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="docDialogTitle">Document</h2>
+      <button type="button" class="dialog-close" id="docDialogClose">Close</button>
+    </div>
+    <pre class="dialog-body" id="docDialogBody"></pre>
+  </dialog>
+
+  <script>
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("queryInput");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+    const themeToggle = document.getElementById("themeToggle");
+    const docDialog = document.getElementById("docDialog");
+    const docDialogTitle = document.getElementById("docDialogTitle");
+    const docDialogBody = document.getElementById("docDialogBody");
+    const docDialogClose = document.getElementById("docDialogClose");
+
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const current = root.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+
+    docDialogClose.addEventListener("click", () => docDialog.close());
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Safely highlight matched query tokens without using innerHTML on file text.
+    function renderHighlightedText(container, text, tokens) {
+      if (!tokens.length) {
+        container.textContent = text;
+        return;
+      }
+      const pattern = new RegExp(`\\b(${tokens.map(escapeRegex).join("|")})\\b`, "gi");
+      let lastIndex = 0;
+      for (const match of text.matchAll(pattern)) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const mark = document.createElement("mark");
+        mark.textContent = match[0];
+        container.appendChild(mark);
+        lastIndex = match.index + match[0].length;
+      }
+      if (lastIndex < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
+    async function openDocument(filename) {
+      try {
+        const res = await fetch(`/api/doc?path=${encodeURIComponent(filename)}`);
+        const data = await res.json();
+        docDialogTitle.textContent = data.filename || filename;
+        docDialogBody.textContent = data.content === "" ? "(empty file — 0 bytes)" : (data.content || data.error);
+        docDialog.showModal();
+      } catch (err) {
+        docDialogTitle.textContent = filename;
+        docDialogBody.textContent = "Failed to load document.";
+        docDialog.showModal();
+      }
+    }
+
+    function renderResults(data) {
+      resultsEl.replaceChildren();
+      const tokens = data.tokens || [];
+      const results = data.results || [];
+
+      if (!tokens.length) {
+        statusEl.textContent = "No valid alphanumeric tokens in query.";
+        return;
+      }
+
+      statusEl.textContent = `${results.length} matching document${results.length === 1 ? "" : "s"} out of ${data.totalDocs} indexed — tokens: [${tokens.join(", ")}]`;
+
+      if (!results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = `No documents matched "${data.query}".`;
+        resultsEl.appendChild(empty);
+        return;
+      }
+
+      results.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "doc-link";
+        titleBtn.textContent = `#${idx + 1}  ${item.filename}`;
+        titleBtn.addEventListener("click", () => openDocument(item.filename));
+
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        const tfBadge = document.createElement("span");
+        tfBadge.className = "badge";
+        tfBadge.textContent = `TF ${Number(item.tfScore).toFixed(6)}`;
+
+        const matchBadge = document.createElement("span");
+        matchBadge.className = "badge";
+        matchBadge.textContent = `${item.matchCount} match${item.matchCount === 1 ? "" : "es"}`;
+
+        const wordsBadge = document.createElement("span");
+        wordsBadge.className = "badge";
+        wordsBadge.textContent = `${item.totalWords} words`;
+
+        badges.append(tfBadge, matchBadge, wordsBadge);
+        header.append(titleBtn, badges);
+        card.appendChild(header);
+
+        const list = document.createElement("ul");
+        list.className = "lines";
+
+        for (const line of item.lines) {
+          const li = document.createElement("li");
+          li.className = "line-item";
+
+          const num = document.createElement("span");
+          num.className = "line-num";
+          num.textContent = `Line ${line.lineNum}`;
+
+          const text = document.createElement("span");
+          text.className = "line-text";
+          renderHighlightedText(text, line.text, tokens);
+
+          li.append(num, text);
+          list.appendChild(li);
+        }
+
+        card.appendChild(list);
+        resultsEl.appendChild(card);
+      });
+    }
+
+    async function runSearch(query) {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+      statusEl.textContent = "Searching...";
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          statusEl.textContent = data.error || "Search failed.";
+          resultsEl.replaceChildren();
+          return;
+        }
+        renderResults(data);
+      } catch (err) {
+        statusEl.textContent = "Could not reach local server.";
+        resultsEl.replaceChildren();
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(input.value);
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        input.value = btn.dataset.q;
+        runSearch(input.value);
+      });
+    });
+  </script>
+</body>
+</html>
