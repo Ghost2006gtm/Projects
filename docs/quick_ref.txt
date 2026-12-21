@@ -1,0 +1,1 @@
+Quick cheat sheet: merge sort guarantees predictable O(n log n) worst-case runtime while keeping equal elements ordered.

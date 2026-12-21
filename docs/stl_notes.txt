@@ -1,0 +1,10 @@
+C++17 STL Notes for Indexing
+
+Use unordered_map for average O(1) posting lookups and vector to hold sorted token positions in memory.
+Read lecture files cleanly with fstream streams before invoking std::sort on final ranking scores.
+
+--- *** ---
+
+Sorted arrays support binary search for fast lookup of term IDs.
+Trace the midpoint update step by step when debugging bounds.
+Another binary search validates phrase offset order cleanly during unit tests.
