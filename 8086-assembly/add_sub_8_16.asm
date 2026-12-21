@@ -1,0 +1,166 @@
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    MSG1 DB 13,15,'ENTER 8 BIT NUMBER 1: $'
+    MSG2 DB 13,15,'ENTER 8 BIT NUMBER 2: $'
+    MSG3 DB 13,15,'ENTER 16 BIT NUMBER 1: $'
+    MSG4 DB 13,15,'ENTER 16 BIT NUMBER 2: $'
+    MSG5 DB 13,15,'SUM: $'
+    MSG6 DB 13,15,'SUBTRACTION: $'
+
+    A_8 DB ?
+    B_8 DB ?
+    SUM_8 DB ?
+    SUB_8 DB ?
+
+    A_16 DW ?
+    B_16 DW ?
+    SUM_16 DW ?
+    SUB_16 DW ?
+
+.CODE 
+MAIN PROC
+    MOV AX,@DATA
+    MOV DS,AX
+    
+    LEA DX,MSG1
+    MOV AH,09H
+    INT 21H
+    CALL INPUT_HEX_8
+    MOV A_8,AL
+
+    LEA DX,MSG2
+    MOV AH,09H
+    INT 21H
+    CALL INPUT_HEX_8
+    MOV B_8,AL
+
+    LEA DX,MSG5
+    MOV AH,09H
+    INT 21H
+    MOV AL,A_8
+    ADD AL,B_8
+    CALL PRINT_HEX_8
+
+    LEA DX,MSG6
+    MOV AH,09H
+    INT 21H
+    MOV AL,A_8
+    SUB AL,B_8
+    CALL PRINT_HEX_8
+
+    LEA DX,MSG3
+    MOV AH,09H
+    INT 21H
+    CALL INPUT_HEX_16
+    MOV A_16,AX
+
+    LEA DX,MSG4
+    MOV AH,09H
+    INT 21H
+    CALL INPUT_HEX_16
+    MOV B_16,AX
+
+    LEA DX,MSG5
+    MOV AH,09H
+    INT 21H
+    MOV AX,A_16
+    ADD AX,B_16
+    CALL PRINT_HEX_16
+
+    LEA DX,MSG6
+    MOV AH,09H
+    INT 21H
+    MOV AX,A_16
+    SUB AX,B_16
+    CALL PRINT_HEX_16
+
+    MOV AH,4CH
+    INT 21H
+MAIN ENDP
+
+PRINT_HEX_8 PROC
+    PUSH AX
+    PUSH BX
+    MOV BL,AL
+    SHR AL,1
+    SHR AL,1
+    SHR AL,1
+    SHR AL,1
+    CALL PRINT_NIBBLE
+    MOV AL,BL
+    AND AL,0FH
+    CALL PRINT_NIBBLE
+    POP BX
+    POP AX
+    RET
+PRINT_HEX_8 ENDP
+
+PRINT_HEX_16 PROC
+    PUSH AX
+    MOV AL,AH
+    CALL PRINT_HEX_8
+    POP AX
+    CALL PRINT_HEX_8
+    RET
+PRINT_HEX_16 ENDP
+
+PRINT_NIBBLE PROC
+    CMP AL,9
+    JLE NIBBLE
+    ADD AL,'A'-10
+    JMP DISPLAY_NIBBLE
+NIBBLE:
+    ADD AL,'0'
+DISPLAY_NIBBLE:
+    MOV DL,AL
+    MOV AH,02H
+    INT 21H
+    RET
+PRINT_NIBBLE ENDP
+
+INPUT_HEX_8 PROC
+    PUSH CX
+    PUSH BX
+    CALL READ_HEX_CHAR
+    MOV CL, 4
+    SHL AL, CL
+    MOV BL, AL
+    CALL READ_HEX_CHAR
+    OR AL, BL
+    POP BX
+    POP CX
+    RET
+INPUT_HEX_8 ENDP
+
+INPUT_HEX_16 PROC
+    CALL INPUT_HEX_8       ; Read high byte into AL
+    MOV AH, AL             ; Put high byte into AH
+    CALL INPUT_HEX_8       ; Read low byte into AL
+    RET                    ; AX = (AH : AL)
+INPUT_HEX_16 ENDP
+
+READ_HEX_CHAR PROC
+    MOV AH, 01H
+    INT 21H
+    CMP AL, '9'
+    JLE IS_DIGIT
+    AND AL, 0DFH           ; Convert lowercase to uppercase
+    SUB AL, 'A' - 10
+    RET
+IS_DIGIT:
+    SUB AL, '0'
+    RET
+READ_HEX_CHAR ENDP
+
+END MAIN
+
+
+
+
+
+
+    
+
+
